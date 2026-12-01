@@ -15,7 +15,7 @@ from frappe.utils.xlsxutils import XLSXMetadata, XLSXStyleBuilder
 TRIAL_BALANCE_REPORT = "Trial Balance"
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def export_query():
 	"""Export Trial Balance with native XLSX styles; delegate all other reports."""
 	from frappe.desk.utils import pop_csv_params
