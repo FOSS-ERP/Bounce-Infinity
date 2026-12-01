@@ -35,6 +35,13 @@ doc_events = {
 	"Warranty Claim": {"validate": "bounce.supplier_warranty.populate_warranty_claim"},
 }
 
+# Keep the standard Query Report Export menu. Only Trial Balance XLSX exports
+# are routed through the custom app so they can use the v16 XLSX style API
+# without modifying ERPNext's report module.
+override_whitelisted_methods = {
+	"frappe.desk.query_report.export_query": "bounce.trial_balance_xlsx.export_query",
+}
+
 fixtures = [
 	{
 		"dt": "Custom Field",
