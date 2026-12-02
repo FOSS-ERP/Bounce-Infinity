@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+from io import BytesIO
 from typing import Any
 
 import frappe
+import xlsxwriter
 from frappe import _
 from frappe.desk import query_report
 from frappe.desk.reportview import clean_params, parse_json
@@ -70,7 +72,6 @@ def _export_trial_balance(
 ):
 	"""Mirror Frappe's Query Report exporter and replace only XLSX presentation."""
 	from frappe.desk.utils import provide_binary_file
-	from frappe.utils.xlsxutils import make_xlsx
 
 	report_name = form_params.report_name
 	file_format_type = form_params.file_format_type
@@ -78,10 +79,10 @@ def _export_trial_balance(
 	# Trial Balance is hierarchical. Keep ledger accounts indented in Excel even
 	# when the generic export dialog's optional indentation switch is not set.
 	include_indentation = True
-	include_filters = form_params.include_filters
+	include_filters = cint(form_params.include_filters)
 	visible_idx = form_params.visible_idx or []
 	ignore_visible_idx = sbool(form_params.get("ignore_visible_idx"))
-	include_hidden_columns = form_params.include_hidden_columns
+	include_hidden_columns = cint(form_params.include_hidden_columns)
 
 	if isinstance(visible_idx, str):
 		visible_idx = json.loads(visible_idx)
@@ -126,7 +127,13 @@ def _export_trial_balance(
 	)
 
 	file_extension = "xlsx"
-	content = make_xlsx(xlsx_data, report_name, column_widths=column_widths, styles=styles).getvalue()
+	metadata = _build_metadata(
+		data,
+		include_filters=cint(include_filters),
+		include_hidden_columns=cint(include_hidden_columns),
+		include_indentation=True,
+	)
+	content = _make_workbook(xlsx_data, report_name, column_widths, styles, metadata)
 
 	if include_filters:
 		for value in (data.filters or {}).values():
@@ -145,6 +152,29 @@ def _export_trial_balance(
 	provide_binary_file(_(report_name), file_extension, content)
 
 
+def _make_workbook(data, report_name, column_widths, styles, metadata):
+	"""Write styled rows and Excel outlines while retaining Frappe's cell formats."""
+	from frappe.utils.xlsxutils import make_xlsx
+
+	output = BytesIO()
+	workbook = xlsxwriter.Workbook(output, {"in_memory": True})
+	make_xlsx(data, report_name, wb=workbook, column_widths=column_widths, styles=styles)
+	sheet = workbook.worksheets()[0]
+	sheet.outline_settings(visible=True, symbols_below=False)
+	for row_index, row in metadata.row_map.items():
+		if not isinstance(row, dict) or not row.get("account") or _is_total_row(row):
+			continue
+		level = min(max(cint(row.get("indent")), 0), 7)
+		style_ids = styles["row_styles"].get(row_index, [])
+		properties = {}
+		for style_id in style_ids:
+			properties.update(styles["styles"][style_id])
+		row_format = workbook.add_format(properties) if properties else None
+		sheet.set_row(row_index, None, row_format, {"level": level})
+	workbook.close()
+	return output.getvalue()
+
+
 def get_xlsx_styles(
 	data: frappe._dict,
 	*,
@@ -155,9 +185,9 @@ def get_xlsx_styles(
 	"""Build Trial Balance styles from Frappe's XLSX metadata contract."""
 	metadata = _build_metadata(
 		data,
-		include_filters=include_filters,
-		include_hidden_columns=include_hidden_columns,
-		include_indentation=include_indentation,
+		include_filters=cint(include_filters),
+		include_hidden_columns=cint(include_hidden_columns),
+		include_indentation=cint(include_indentation),
 	)
 	builder = XLSXStyleBuilder(metadata)
 
