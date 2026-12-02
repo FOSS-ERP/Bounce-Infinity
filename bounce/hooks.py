@@ -5,6 +5,8 @@ app_description = "Bounce-Infinity"
 app_email = "pavithra@fosserp.com"
 app_license = "mit"
 
+app_include_js = "/assets/bounce/js/trial_balance_export.js"
+
 required_apps = ["erpnext"]
 
 after_install = "bounce.install.after_install"
