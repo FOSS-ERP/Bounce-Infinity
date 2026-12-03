@@ -348,7 +348,7 @@ function refresh_enter_buttons(frm) {
 	if (frm.doc.purchase_order1 == 1) {
 		add_enter_button(frm, "purchase_order", function () {
 			if (!frm.doc.purchase_order) {
-				frappe.msgprint("Please select a Purchase Order first.");
+				frappe.msgprint(__("Please select a Purchase Order first."));
 
 				return;
 			}
@@ -362,7 +362,7 @@ function refresh_enter_buttons(frm) {
 	if (frm.doc.purchase_return == 1) {
 		add_enter_button(frm, "purchase_receipt", function () {
 			if (!frm.doc.purchase_receipt) {
-				frappe.msgprint("Please select a Purchase Receipt first.");
+				frappe.msgprint(__("Please select a Purchase Receipt first."));
 
 				return;
 			}
@@ -376,7 +376,7 @@ function refresh_enter_buttons(frm) {
 	if (frm.doc.invoicechallan == 1) {
 		add_enter_button(frm, "sales_invoice", function () {
 			if (!frm.doc.sales_invoice) {
-				frappe.msgprint("Please select a Sales Invoice first.");
+				frappe.msgprint(__("Please select a Sales Invoice first."));
 
 				return;
 			}
@@ -442,13 +442,13 @@ function add_enter_button(frm, fieldname, callback) {
 
 async function fetch_purchase_order(frm) {
 	if (frm.doc.purchase_order1 != 1) {
-		frappe.msgprint("Please select Purchase Order mode first.");
+		frappe.msgprint(__("Please select Purchase Order mode first."));
 
 		return;
 	}
 
 	if (!frm.doc.purchase_order) {
-		frappe.msgprint("Please select a Purchase Order.");
+		frappe.msgprint(__("Please select a Purchase Order."));
 
 		return;
 	}
@@ -558,13 +558,13 @@ async function fetch_purchase_order(frm) {
 
 async function fetch_purchase_receipt(frm) {
 	if (frm.doc.purchase_return != 1) {
-		frappe.msgprint("Please select Purchase Return mode first.");
+		frappe.msgprint(__("Please select Purchase Return mode first."));
 
 		return;
 	}
 
 	if (!frm.doc.purchase_receipt) {
-		frappe.msgprint("Please select a Purchase Receipt.");
+		frappe.msgprint(__("Please select a Purchase Receipt."));
 
 		return;
 	}
@@ -655,13 +655,13 @@ async function fetch_purchase_receipt(frm) {
 
 async function fetch_sales_invoice(frm) {
 	if (frm.doc.invoicechallan != 1) {
-		frappe.msgprint("Please select Invoice / Challan mode first.");
+		frappe.msgprint(__("Please select Invoice / Challan mode first."));
 
 		return;
 	}
 
 	if (!frm.doc.sales_invoice) {
-		frappe.msgprint("Please select a Sales Invoice.");
+		frappe.msgprint(__("Please select a Sales Invoice."));
 
 		return;
 	}

@@ -31,7 +31,7 @@ def get_received_map(gate_entry):
 
 
 @frappe.whitelist()
-def create_purchase_receipt(gate_entry):
+def create_purchase_receipt(gate_entry: str):
 	# Row lock: a double click waits here instead of creating two receipts
 	frappe.db.get_value("Gate Entry", gate_entry, "name", for_update=True)
 
