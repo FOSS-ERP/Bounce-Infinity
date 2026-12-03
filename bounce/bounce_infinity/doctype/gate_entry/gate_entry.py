@@ -2,10 +2,10 @@
 # For license information, please see license.txt
 
 import frappe
+from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, nowdate, nowtime
-from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 
 QUALITY_WAREHOUSE = "Bhiwadi - Quality - BE1PL"
 
@@ -48,9 +48,7 @@ def create_purchase_receipt(gate_entry):
 	if po.docstatus != 1:
 		frappe.throw(_("Purchase Order {0} is not submitted.").format(po.name))
 	if ge.vendor and po.supplier != ge.vendor:
-		frappe.throw(
-			_("Purchase Order {0} belongs to {1}, not {2}.").format(po.name, po.supplier, ge.vendor)
-		)
+		frappe.throw(_("Purchase Order {0} belongs to {1}, not {2}.").format(po.name, po.supplier, ge.vendor))
 
 	received = get_received_map(ge.name)
 	remaining = {}
@@ -67,9 +65,7 @@ def create_purchase_receipt(gate_entry):
 			)
 		if not row.purchase_order_item:
 			frappe.throw(
-				_("Row {0}: Purchase Order Item reference is missing for {1}.").format(
-					row.idx, row.item_code
-				)
+				_("Row {0}: Purchase Order Item reference is missing for {1}.").format(row.idx, row.item_code)
 			)
 		remaining[row.purchase_order_item] = remaining.get(row.purchase_order_item, 0) + gate_qty
 
@@ -113,6 +109,7 @@ def create_purchase_receipt(gate_entry):
 
 # ---- Receipt Status (called from hooks.py doc_events on Purchase Receipt) ----
 
+
 def update_gate_entry_status(doc, method=None):
 	if doc.get("gate_entry"):
 		set_receipt_status(doc.gate_entry)
@@ -126,8 +123,8 @@ def set_receipt_status(gate_entry):
 	expected = {}
 	for row in ge.get("item") or []:
 		if flt(row.gate_pass_qty) > 0:
-			expected[row.purchase_order_item] = (
-				expected.get(row.purchase_order_item, 0) + flt(row.gate_pass_qty)
+			expected[row.purchase_order_item] = expected.get(row.purchase_order_item, 0) + flt(
+				row.gate_pass_qty
 			)
 
 	received = get_received_map(gate_entry)

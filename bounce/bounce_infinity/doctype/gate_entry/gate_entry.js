@@ -21,7 +21,6 @@
 // rate          = Source Rate
 // amount        = gate_pass_qty × rate
 
-
 frappe.ui.form.on("Gate Entry", {
 	setup(frm) {
 		frm.set_query("vendor_address", function () {
@@ -105,45 +104,45 @@ frappe.ui.form.on("Gate Entry", {
 	},
 
 	refresh(frm) {
-        set_gate_item_permissions(frm);
+		set_gate_item_permissions(frm);
 
-        if (frm.doc.vendor_address) {
-            render_vendor_address(frm);
-        } else {
-            clear_vendor_address_html(frm);
-        }
+		if (frm.doc.vendor_address) {
+			render_vendor_address(frm);
+		} else {
+			clear_vendor_address_html(frm);
+		}
 
-        setTimeout(function () {
-            refresh_enter_buttons(frm);
-        }, 150);
+		setTimeout(function () {
+			refresh_enter_buttons(frm);
+		}, 150);
 
-        if (
-            frm.doc.purchase_order1 == 1 &&
-            !frm.is_new() &&
-            frm.doc.purchase_order &&
-            (frm.doc.item || []).length &&
-            frm.doc.receipt_status !== "Fully Received"      // <-- ADDED
-        ) {
-            frm.add_custom_button(
-                __("Purchase Receipt"),
-                function () {
-                    create_purchase_receipt(frm);
-                },
-                __("Create")
-            );
-        }
+		if (
+			frm.doc.purchase_order1 == 1 &&
+			!frm.is_new() &&
+			frm.doc.purchase_order &&
+			(frm.doc.item || []).length &&
+			frm.doc.receipt_status !== "Fully Received" // <-- ADDED
+		) {
+			frm.add_custom_button(
+				__("Purchase Receipt"),
+				function () {
+					create_purchase_receipt(frm);
+				},
+				__("Create")
+			);
+		}
 
-        // OPTIONAL: status indicator in the form header
-        if (!frm.is_new() && frm.doc.purchase_order1) {
-            const status = frm.doc.receipt_status || "Pending";
-            const colors = {
-                "Pending": "orange",
-                "Partially Received": "yellow",
-                "Fully Received": "green",
-            };
-            frm.page.set_indicator(__(status), colors[status]);
-        }
-    },
+		// OPTIONAL: status indicator in the form header
+		if (!frm.is_new() && frm.doc.purchase_order1) {
+			const status = frm.doc.receipt_status || "Pending";
+			const colors = {
+				Pending: "orange",
+				"Partially Received": "yellow",
+				"Fully Received": "green",
+			};
+			frm.page.set_indicator(__(status), colors[status]);
+		}
+	},
 
 	before_save(frm) {
 		set_gate_entry_naming_series(frm);

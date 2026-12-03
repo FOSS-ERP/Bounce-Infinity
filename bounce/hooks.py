@@ -26,14 +26,14 @@ doc_events = {
 		"on_submit": [
 			"bounce.supplier_warranty.populate_purchase_receipt_serials",
 			"bounce.supplier_warranty.sync_purchase_return",
-            "bounce.bounce_infinity.doctype.gate_entry.gate_entry.update_gate_entry_status",
+			"bounce.bounce_infinity.doctype.gate_entry.gate_entry.update_gate_entry_status",
 		],
 		"on_cancel": [
-            "bounce.supplier_warranty.sync_purchase_return",
-            "bounce.bounce_infinity.doctype.gate_entry.gate_entry.update_gate_entry_status",
+			"bounce.supplier_warranty.sync_purchase_return",
+			"bounce.bounce_infinity.doctype.gate_entry.gate_entry.update_gate_entry_status",
 		],
-        "after_insert": "bounce.bounce_infinity.doctype.gate_entry.gate_entry.update_gate_entry_status",
-        "after_delete": "bounce.bounce_infinity.doctype.gate_entry.gate_entry.update_gate_entry_status",
+		"after_insert": "bounce.bounce_infinity.doctype.gate_entry.gate_entry.update_gate_entry_status",
+		"after_delete": "bounce.bounce_infinity.doctype.gate_entry.gate_entry.update_gate_entry_status",
 	},
 	"Purchase Invoice": {
 		"on_submit": "bounce.supplier_warranty.sync_debit_note",
@@ -60,7 +60,7 @@ fixtures = [
 				[
 					"Purchase Receipt-custom_qc_status",
 					"Purchase Receipt-custom_incoming_quality_inspection",
-                    "Purchase Receipt-gate_entry",
+					"Purchase Receipt-gate_entry",
 					"Purchase Receipt Item-custom_incoming_qc_allocation",
 					"Stock Entry-custom_incoming_quality_inspection",
 					"Stock Entry-custom_qc_result",
